@@ -97,38 +97,44 @@ dan contoh request ada di `API_Postman_Collection.json`.
 
 ## Hasil Pengujian (Screenshot)
 
-### 1. Pengujian Web Admin — Halaman Kirim Notifikasi
+### 1. Kirim Notifikasi dari Web Admin (Request & Response)
 
-- **Endpoint:** `http://localhost:5000/`
-- **Hasil:** Halaman Web Admin berjalan di `localhost` dan dapat diakses untuk mengelola pengiriman notifikasi maupun memantau data yang terhubung ke API dan database.
+Notifikasi dikirim lewat form di `http://localhost:5000/` yang memanggil `POST /api/notifications`.
+Begitu tombol **Kirim Notifikasi** diklik, muncul pesan hijau: *"Notifikasi disimpan & dikirim. Penerima: 1 user · Push berhasil: 1 · gagal: 0"*.
+Di bawahnya terlihat bukti lengkapnya. Request membawa `target_type: "user"` dengan `user_id: 1`, dan response mengembalikan `recipient_count: 1`, `sent_count: 1`, `failed_count: 0`. FCM membalas `status: 200` untuk `device_id: 1` milik `budi@kampus.ac.id`.
 
-![Web Admin - Kirim Notifikasi](assets/kirim.png)
+![Web Admin - Kirim Notifikasi, Request & Response](assets/kirim.png)
 
-### 2. Bukti Request & Response Pengiriman Notifikasi (Web Admin)
+### 2. Data User
 
-- **Endpoint:** `POST /api/notifications`
-- **Hasil:** Setelah tombol kirim diklik, bagian *Request* memperlihatkan payload JSON yang dikirim (`target_type: "user"`, `user_id: 6`), sedangkan bagian *Response* menampilkan `success: true`, pesan "Notifikasi disimpan & dikirim", `recipient_count: 1`, `sent_count: 1`, `failed_count: 0`, serta `status: 200` dari FCM pada `device_id: 1`.
+Halaman `http://localhost:5000/users` mengambil data lewat `GET /api/users` dan menampilkan hasilnya: **5 user**.
 
-![Web Admin - Request & Response](assets/data.png)
+| Role | Jumlah | Nama |
+|---|---|---|
+| mahasiswa | 4 | Andi Wijaya, Budi Santoso, Rina Lestari, Sari Dewi |
+| dosen | 1 | Dr. Hendra |
 
-### 3. Pengujian Web Admin — Daftar Device
+Hanya Budi Santoso yang kolom *Device*-nya bernilai 1, jadi dia satu-satunya yang bisa menerima push (cocok dengan pengujian nomor 1). Kolom *Login terakhir* masih `-` untuk semua user. Data bisa dicari lewat kotak pencarian (nama/email/NIM) atau disaring per prodi dan role.
 
-- **Endpoint:** `http://localhost:5000/devices`
-- **Hasil:** Daftar device yang terdaftar dari aplikasi Flutter beserta pemilik, platform, dan potongan `fcm_token` tampil di halaman Devices.
+![Web Admin - Data User](assets/data.png)
+
+### 3. Daftar Device
+
+Pindah ke `http://localhost:5000/devices`. Di sini terlihat device apa saja yang sudah mendaftar dari aplikasi Flutter: siapa pemiliknya, platformnya, dan potongan `fcm_token` (tidak ditampilkan penuh karena panjang).
 
 ![Web Admin - Devices](assets/devices.png)
 
-### 4. Pengujian Web Admin — Daftar / Riwayat Notifikasi
+### 4. Riwayat Notifikasi
 
-- **Endpoint:** `http://localhost:5000/history`
-- **Hasil:** Riwayat notifikasi yang pernah dikirim beserta jumlah penerima, status terkirim/gagal, dan jumlah sudah dibaca tampil di halaman History.
+Setiap notifikasi yang pernah dikirim tercatat di `http://localhost:5000/history`.
+Tiap baris menunjukkan jumlah penerima, berapa yang terkirim dan gagal, serta berapa yang sudah dibaca user.
 
 ![Web Admin - History](assets/riwayat.png)
 
-### 5. Pengujian Notifikasi Masuk di Android Emulator
+### 5. Notifikasi Masuk di Android Emulator
 
-- **Perangkat:** Emulator Android.
-- **Hasil:** Notifikasi berhasil diterima/muncul di perangkat Android yang `fcm_token`-nya sudah terdaftar di database.
+**Perangkat:** emulator Android.
+Hasilnya sesuai harapan: notifikasi muncul di emulator yang `fcm_token`-nya sudah tersimpan di database. Artinya alur lengkap Web Admin → Flask API → FCM → perangkat berjalan.
 
 ![Notifikasi masuk di Android Emulator](assets/pesan.jpeg)
 
